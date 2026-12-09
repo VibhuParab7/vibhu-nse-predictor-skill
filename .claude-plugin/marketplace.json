@@ -1,0 +1,15 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "vibhu-nse-predictor-skill",
+  "description": "The NSE Time Machine skill for Claude",
+  "owner": { "name": "Vibhu Parab", "url": "https://github.com/VibhuParab7" },
+  "plugins": [
+    {
+      "name": "vibhu-nse-predictor-skill",
+      "description": "Replays the NSE session 10,000 times from a stock's own bars: buy, neutral and sell potentials, a Nifty 50 scan, the opening-range history, a swing replay and a local app.",
+      "source": "./",
+      "category": "productivity",
+      "homepage": "https://github.com/VibhuParab7/vibhu-nse-predictor-skill"
+    }
+  ]
+}

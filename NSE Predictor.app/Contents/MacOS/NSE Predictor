@@ -1,0 +1,12 @@
+#!/bin/bash
+# The Mac app wrapper: starts the NSE Predictor server in the background and opens your browser.
+# The server stops by itself 5 minutes after the last NSE Predictor tab is closed.
+HERE="$(cd "$(dirname "$0")" && pwd)"
+BASE="$(cd "$HERE/../../.." && pwd)"
+for RUN in "$BASE/launch/run.sh" "$BASE/NSE_Predictor_Files/launch/run.sh"; do
+  if [ -f "$RUN" ]; then
+    exec bash "$RUN" --background
+  fi
+done
+osascript -e 'display alert "NSE Predictor" message "Keep NSE Predictor.app in the same folder as NSE_Predictor_Files."' >/dev/null 2>&1
+exit 1

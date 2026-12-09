@@ -1,0 +1,3 @@
+# Optional: the app and the skill run on the Python standard library alone.
+numpy>=1.21     # the fast engine (about 20x faster)
+certifi         # root certificates for HTTPS on some macOS Python installs

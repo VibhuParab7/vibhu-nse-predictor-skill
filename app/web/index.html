@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NSE Time Machine</title>
+<meta name="description" content="10,000 replays of the next session for any Nifty 50 stock: buy, neutral and sell potentials from the stock's own recent bars.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/rajdhani-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/mukta-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#/" aria-label="NSE Time Machine, home">
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M5 16 L28 5" stroke="#23C49A" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M5 16 L29 11" stroke="#23C49A" stroke-width="2.2" stroke-linecap="round" opacity=".6"/>
+        <path d="M5 16 L29 17" stroke="#8E97BF" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M5 16 L29 22" stroke="#FF5A4E" stroke-width="2.2" stroke-linecap="round" opacity=".6"/>
+        <path d="M5 16 L27 28" stroke="#FF5A4E" stroke-width="2.2" stroke-linecap="round"/>
+        <circle cx="5" cy="16" r="3.4" fill="#F5A524"/>
+      </svg>
+      <span class="brand-name">NSE Time Machine</span>
+    </a>
+    <div class="search" id="search">
+      <svg class="glass" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <input id="q" type="search" placeholder="Search a stock: Reliance, TCS, M&amp;M, HDFC Bank…" autocomplete="off" spellcheck="false"
+             role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list" aria-label="Search NSE stocks">
+      <kbd aria-hidden="true">/</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="spacer"></div>
+    <div class="market" id="market" aria-live="polite"><span class="dot"></span><span>Checking the market…</span></div>
+    <button class="btn btn-primary" id="runAll" type="button">Run all Nifty 50</button>
+    <button class="btn icon-btn" id="settingsBtn" type="button" aria-label="Settings">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M11.3 1.5l.4 2.1a6.6 6.6 0 0 1 1.6.9l2-.8 1.3 2.2-1.6 1.4a6.7 6.7 0 0 1 0 1.9l1.6 1.4-1.3 2.2-2-.8a6.6 6.6 0 0 1-1.6.9l-.4 2.1H8.7l-.4-2.1a6.6 6.6 0 0 1-1.6-.9l-2 .8-1.3-2.2L5 10.2a6.7 6.7 0 0 1 0-1.9L3.4 6.9l1.3-2.2 2 .8a6.6 6.6 0 0 1 1.6-.9l.4-2.1h2.6zM10 7a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="view" class="wrap" tabindex="-1"></main>
+
+<footer>
+  <div class="wrap">
+    <p>Simulated odds built from each stock's own recent 5-minute bars, not predictions and not investment advice.
+      Results, news and big moves can do things the last 60 sessions never did. Check anything that matters with your broker.</p>
+    <p>Prices: Upstox public API (Yahoo Finance as fallback). Charts:
+      <a href="https://www.tradingview.com/lightweight-charts/" target="_blank" rel="noopener">TradingView Lightweight Charts</a>.
+      Method: trader-timemachine by Jake Schincariol (MIT), rebuilt for NSE.</p>
+  </div>
+</footer>
+
+<dialog id="settings" aria-labelledby="settingsTitle">
+  <h2 id="settingsTitle">Default run settings</h2>
+  <form method="dialog" id="settingsForm">
+    <div class="two">
+      <label class="field"><span>Replays per run</span>
+        <select name="replays"><option value="2000">2,000 (quick)</option><option value="10000">10,000 (the original)</option><option value="50000">50,000 (finer)</option></select></label>
+      <label class="field"><span>Past sessions in the pool</span>
+        <select name="sessions"><option value="40">40</option><option value="60">60 (the original)</option><option value="90">90</option><option value="120">120</option></select></label>
+    </div>
+    <div class="two">
+      <label class="field"><span>Bracket</span>
+        <select name="bracket">
+          <option value="adaptive">Adaptive: half the expected move</option>
+          <option value="orb">Opening-range sized</option>
+          <option value="pct:0.5">0.5 % of the price</option>
+          <option value="pct:1">1 % of the price</option>
+          <option value="pct:2">2 % of the price</option>
+        </select></label>
+      <label class="field"><span>Seed (same seed, same numbers)</span><input name="seed" type="number" min="0" step="1"></label>
+    </div>
+    <div class="two">
+      <label class="field"><span>Data source</span>
+        <select name="provider"><option value="auto">Upstox, then Yahoo</option><option value="upstox">Upstox only</option><option value="yahoo">Yahoo only</option></select></label>
+      <label class="field"><span>Swing horizon (days)</span><input name="swing_days" type="number" min="1" max="30" step="1"></label>
+    </div>
+    <p class="hint" id="uniInfo"></p>
+    <div class="foot">
+      <button class="btn btn-ghost" type="button" id="refreshUni">Update the Nifty 50 list from NSE</button>
+      <button class="btn btn-primary" value="save" type="submit">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="vendor/lightweight-charts.standalone.production.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
