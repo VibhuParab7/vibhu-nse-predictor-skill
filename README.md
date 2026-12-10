@@ -24,6 +24,11 @@ which fills in the settings you leave open with the ones that made the most prof
 
 ![The app: buy, neutral and sell potentials and the fan of possible futures](docs/screenshot-result.png)
 
+> **Live paper trading.** MAXO's 5-year settings now trade on paper money every NSE trading day, from
+> the cloud, in [**live-portfolio**](https://github.com/VibhuParab7/live-portfolio): a bot that buys
+> and sells Nifty 50 stocks at 9:40 AM and 3:40 PM IST with Zerodha charges and phone notifications,
+> and a trading-terminal app with live holdings, orders and P&L. It started on 14 Dec 2026 with ₹1 lakh.
+
 ## Where it comes from
 
 This is [`trader-timemachine`](https://github.com/Jakeschincariol/day-trader-skill) by
@@ -127,6 +132,10 @@ following two years that were not used to choose the settings (Nifty +₹7k), wi
 drawdown near ₹9k. Results depend on the start date: across 200 one-year windows the median
 was +₹16k and 8 % of years lost money. The research scripts are in the TRADO folder's
 `Strategy_Research`. Past results, not a promise.
+
+MAXO over 5 years with 13 slots of about ₹7,500 picked a different set: a 120-bar pool, a review
+every 20 sessions and a +6 ATR target, no stop. Those are the settings that
+[live-portfolio](https://github.com/VibhuParab7/live-portfolio) trades live on paper.
 
 ![Contrarian 8: today's list after the close and the holdings it tracks](docs/screenshot-strategy.png)
 
