@@ -7,13 +7,16 @@ description: >-
   IST, same time of day, last 60 sessions) and reports BUY / NEUTRAL / SELL
   potentials, the price spread at the close, the typical future shapes, how the
   opening-range breakout really did, a 5-day swing replay, and one honest
-  verdict. Also scans all Nifty 50 stocks in seconds and runs the original
-  plan mode (entry, stop, target). Use when the user says "run the NSE time
-  machine", "nse predictor", "buy sell potential for RELIANCE", "odds for TCS
-  tomorrow", "scan the Nifty 50", "which Nifty stocks lean buy", "replay this
-  trade" on an Indian stock, "monte carlo" or "backtest this setup" for NSE,
-  or names an NSE stock and asks what could happen next.
-argument-hint: "[SYMBOL or company name] [scan | orb | swing | backtest | run]"
+  verdict. Also scans all Nifty 50 stocks in seconds, runs the original plan
+  mode (entry, stop, target), makes the Contrarian 8 list (today's picks of a
+  tested swing strategy) and backtests portfolio rules with real Zerodha charges,
+  with MAXO to search the settings for the most profit. Use when the user says
+  "run the NSE time machine", "nse predictor", "buy sell potential for
+  RELIANCE", "odds for TCS tomorrow", "scan the Nifty 50", "which Nifty stocks
+  lean buy", "replay this trade" on an Indian stock, "monte carlo" or "backtest
+  this setup" for NSE, "Contrarian 8", "today's picks", "backtest the strategy",
+  "MAXO", or names an NSE stock and asks what could happen next.
+argument-hint: "[SYMBOL or company name] [scan | orb | swing | backtest | run | picks]"
 ---
 
 # nse-timemachine
@@ -49,6 +52,40 @@ Other flags: `--replays N` (default 10,000), `--seed N` (default 19),
 pure-Python draws), `--json`, `--write [PATH]`, `--provider auto|upstox|yahoo`,
 `--offline FILE`, `--now "2026-12-09 10:15"` (IST) to pin the clock.
 Python 3.8+. NumPy makes it about 20 times faster; without it the exact engine runs.
+
+## Contrarian 8 and the portfolio backtester
+
+`nse_strategy.py` turns the 5-day swing replay into a portfolio rule and tests it.
+Each stock's **lean** is the share of replays that reached the buy side first, out
+of those that reached a side, minus one half. On a point-in-time Nifty 50 from Dec
+2021 to Dec 2026, with Zerodha's charges, buying the strongest **lean-sell**
+readings (a contrarian reading) and holding them for weeks beat the index; buying
+the lean-buys did not. **Contrarian 8**: after the close, buy the 8 most lean-sell
+stocks (lean below zero, 60-day pool), budget / 8 each, at the next open; sell at
+entry + 4 x ATR(14), or at a review every 10 sessions once a stock is out of the
+top 16 (sold at the next open); no stop-loss; refill empty slots with the best
+stock not held.
+
+```bash
+python3 "${CLAUDE_SKILL_DIR}/nse_strategy.py" picks                          # today's list, shares for ₹1 lakh / 8
+python3 "${CLAUDE_SKILL_DIR}/nse_strategy.py" backtest --days 180            # Contrarian 8 on the last 180 days
+python3 "${CLAUDE_SKILL_DIR}/nse_strategy.py" backtest --days 365 --maxo     # MAXO fills every setting not given
+python3 "${CLAUDE_SKILL_DIR}/nse_strategy.py" backtest --days 365 --maxo --pick sell --slots 8
+python3 "${CLAUDE_SKILL_DIR}/nse_strategy.py" backtest --days 90 --tf 5m --stocks RELIANCE,TCS,INFY --maxo
+```
+
+Settings: `--pick sell|buy`, `--pool 60|120|250|500` (daily bars in the replay
+pool), `--slots N` (stocks held together), `--style review|hold`, `--days-held N`
+(review interval or holding period, sessions), `--target X` and `--stop X` (x ATR,
+0 = none), `--budget`, `--json PATH`. On `--tf 5m` each day's stocks are bought at
+9:15 and sold at the target, the stop (x the day's replay bracket) or 3:20 PM.
+
+**MAXO** searches the settings left open (about a thousand combinations in
+seconds) and keeps the one with the best *robust* profit: its own result (averaged
+over a few start dates) together with its neighbouring settings', so a lucky spike
+does not win. It then re-runs the search on
+the first two thirds of the period and reports how that choice did on the last
+third: the "reality check". Report that line next to the headline.
 
 ## Where the numbers come from
 
@@ -146,7 +183,13 @@ gaps are measured from it. The script prints both when they differ.
 6. For a scan: the top buy tilts and top sell tilts with their three numbers, the
    count of coin flips, and that each line is a simulation.
 7. Mention the app when it helps: `python3 app/server.py` from the repository
-   (or "NSE Predictor.app") shows the chart, the fan of futures and the ranking.
+   (or "NSE Predictor.app") shows the chart, the fan of futures, the ranking, the
+   Contrarian 8 list with holdings tracking, and the Backtest page with MAXO.
+8. For Contrarian 8 or a backtest: run `nse_strategy.py`, then give the net profit
+   after charges next to the Nifty 50 and equal-weight buy & hold for the same
+   period, the worst drawdown, the trade count, and for MAXO its settings and the
+   reality-check line. Say plainly that it is past data and that settings chosen on
+   one period usually do worse on the next.
 
 ## Rules
 
@@ -160,7 +203,9 @@ gaps are measured from it. The script prints both when they differ.
 
 ## What it never does
 
-It never places an order, never sizes a position, never says a result is
-certain, and never prints a P&L. It never uses a 5-minute bar that has not
-closed and never mixes today's bars into the pool. Education and tooling, not
+It never places an order and never says a result is certain. The time machine
+itself never sizes a position or prints a P&L; the strategy tools print a
+backtest's past P&L and the shares one slot of the user's own budget buys, as
+arithmetic, never as a recommendation. It never uses a bar that has not closed
+and never mixes today's bars into the pool. Education and tooling, not
 investment advice; for advice talk to a SEBI-registered adviser.

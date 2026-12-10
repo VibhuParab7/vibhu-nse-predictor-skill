@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NSE Time Machine</title>
-<meta name="description" content="10,000 replays of the next session for any Nifty 50 stock: buy, neutral and sell potentials from the stock's own recent bars.">
+<meta name="description" content="10,000 replays of the next session for any Nifty 50 stock, the Contrarian 8 strategy, and a backtester with MAXO.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/rajdhani-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/mukta-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -24,16 +24,20 @@
       </svg>
       <span class="brand-name">NSE Time Machine</span>
     </a>
+    <nav class="tabs" aria-label="Sections">
+      <a href="#/" data-route="home">Home</a>
+      <a href="#/strategy" data-route="strategy">Strategy</a>
+      <a href="#/backtest" data-route="backtest">Backtest</a>
+      <a href="#/scan" data-route="scan">Ranking</a>
+    </nav>
     <div class="search" id="search">
       <svg class="glass" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-      <input id="q" type="search" placeholder="Search a stock: Reliance, TCS, M&amp;M, HDFC Bank…" autocomplete="off" spellcheck="false"
+      <input id="q" type="search" placeholder="Search a stock" autocomplete="off" spellcheck="false"
              role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list" aria-label="Search NSE stocks">
       <kbd aria-hidden="true">/</kbd>
       <ul class="results" id="results" role="listbox" hidden></ul>
     </div>
-    <div class="spacer"></div>
     <div class="market" id="market" aria-live="polite"><span class="dot"></span><span>Checking the market…</span></div>
-    <button class="btn btn-primary" id="runAll" type="button">Run all Nifty 50</button>
     <button class="btn icon-btn" id="settingsBtn" type="button" aria-label="Settings">
       <svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M11.3 1.5l.4 2.1a6.6 6.6 0 0 1 1.6.9l2-.8 1.3 2.2-1.6 1.4a6.7 6.7 0 0 1 0 1.9l1.6 1.4-1.3 2.2-2-.8a6.6 6.6 0 0 1-1.6.9l-.4 2.1H8.7l-.4-2.1a6.6 6.6 0 0 1-1.6-.9l-2 .8-1.3-2.2L5 10.2a6.7 6.7 0 0 1 0-1.9L3.4 6.9l1.3-2.2 2 .8a6.6 6.6 0 0 1 1.6-.9l.4-2.1h2.6zM10 7a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>
     </button>
@@ -44,8 +48,8 @@
 
 <footer>
   <div class="wrap">
-    <p>Simulated odds built from each stock's own recent 5-minute bars, not predictions and not investment advice.
-      Results, news and big moves can do things the last 60 sessions never did. Check anything that matters with your broker.</p>
+    <p>Simulated odds and backtests built from each stock's own past bars, not predictions and not investment advice.
+      Results, news and big moves can do things the past never did. Check anything that matters with your broker.</p>
     <p>Prices: Upstox public API (Yahoo Finance as fallback). Charts:
       <a href="https://www.tradingview.com/lightweight-charts/" target="_blank" rel="noopener">TradingView Lightweight Charts</a>.
       Method: trader-timemachine by Jake Schincariol (MIT), rebuilt for NSE.</p>
@@ -53,7 +57,7 @@
 </footer>
 
 <dialog id="settings" aria-labelledby="settingsTitle">
-  <h2 id="settingsTitle">Default run settings</h2>
+  <h2 id="settingsTitle">Time machine settings</h2>
   <form method="dialog" id="settingsForm">
     <div class="two">
       <label class="field"><span>Replays per run</span>
@@ -83,6 +87,11 @@
       <button class="btn btn-primary" value="save" type="submit">Save</button>
     </div>
   </form>
+</dialog>
+
+<dialog id="formDlg" aria-labelledby="formTitle">
+  <h2 id="formTitle"></h2>
+  <form method="dialog" id="formBody"></form>
 </dialog>
 
 <script src="vendor/lightweight-charts.standalone.production.js"></script>

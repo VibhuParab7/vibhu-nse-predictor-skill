@@ -32,7 +32,7 @@ import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(HERE, "data")
 IST = datetime.timezone(datetime.timedelta(hours=5, minutes=30), "IST")
@@ -626,14 +626,22 @@ class BarStore(object):
             yesterday = today - datetime.timedelta(days=1)
             want_from = today - datetime.timedelta(days=int(365.25 * years))
             need_hist = not bars or (meta.get("hist_through") or "") < yesterday.isoformat()
+            # a longer history than the cache holds (a backtest further back): fetch the older part once
+            first_day = ist_date(bars[0][0]) if bars else None
+            asked_from = meta.get("hist_from") or (first_day.isoformat() if first_day else "")
+            need_back = (bool(bars) and first_day > want_from + datetime.timedelta(days=7)
+                         and asked_from > want_from.isoformat() and meta.get("provider") != "yahoo")
             today_due = (now.weekday() < 5 and now.hour * 60 + now.minute >= OPEN_MIN and
                          (force or now.timestamp() - float(meta.get("today_at") or 0) > 120) and
                          meta.get("today_done") != today.isoformat())
-            if not (need_hist or today_due):
+            if not (need_hist or today_due or need_back):
                 return bars, info
             new, provider, errors = [], None, []
             if self.provider in ("auto", "upstox"):
                 try:
+                    if need_back:
+                        new.extend(upstox_daily_range(entry["upstox"], want_from, first_day - datetime.timedelta(days=1)))
+                        info["requests"] += 1
                     if need_hist:
                         start = want_from if not bars else ist_date(bars[-1][0])
                         new.extend(upstox_daily_range(entry["upstox"], start, yesterday))
@@ -659,6 +667,8 @@ class BarStore(object):
             bars = _merge(bars, new)
             if need_hist:
                 meta["hist_through"] = yesterday.isoformat()
+            if provider == "upstox" and (need_back or not first_day):
+                meta["hist_from"] = min(want_from.isoformat(), meta.get("hist_from") or want_from.isoformat())
             if today_due:
                 meta["today_at"] = now.timestamp()
                 if now.hour * 60 + now.minute >= CLOSE_MIN + 10:

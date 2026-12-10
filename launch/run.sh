@@ -35,10 +35,19 @@ open_url() { (open "$1" 2>/dev/null || xdg-open "$1" 2>/dev/null) >/dev/null 2>&
 
 [ -f "$SERVER" ] || fail "Could not find app/server.py next to this launcher. Keep the NSE_Predictor_Files folder beside it."
 
-if command -v curl >/dev/null 2>&1 && curl -s -m 1 "http://127.0.0.1:$PORT/api/meta" 2>/dev/null | grep -q nse-predictor; then
-  say "NSE Predictor is already running: opening it."
-  open_url "http://127.0.0.1:$PORT/"
-  exit 0
+WANT="$(sed -n 's/^VERSION = "\(.*\)"/\1/p' "$ROOT/nse-timemachine/nse_data.py" 2>/dev/null)"
+if command -v curl >/dev/null 2>&1; then
+  META="$(curl -s -m 1 "http://127.0.0.1:$PORT/api/meta" 2>/dev/null)"
+  if echo "$META" | grep -q nse-predictor; then
+    if [ -n "$WANT" ] && echo "$META" | grep -q "\"version\":\"$WANT\""; then
+      say "NSE Predictor is already running: opening it."
+      open_url "http://127.0.0.1:$PORT/"
+      exit 0
+    fi
+    say "Stopping the older NSE Predictor that is still running..."
+    curl -s -m 2 -X POST "http://127.0.0.1:$PORT/api/shutdown" >/dev/null 2>&1
+    sleep 2
+  fi
 fi
 
 ok_py() { [ -n "$1" ] && [ -x "$1" ] && "$1" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 8) else 1)' >/dev/null 2>&1; }
